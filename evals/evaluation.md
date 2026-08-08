@@ -23,6 +23,10 @@ Score each item `0` (missing), `1` (partial), or `2` (clear).
 
 Maximum score per scenario: 16.
 
+For non-guided scenarios (1-3), **Guided chunking** is not applicable. Preserve
+the original baseline records, but report a fair applicable maximum of **14**
+for those scenarios.
+
 ## Scenario 1: Concept Under Time Pressure
 
 ```text
@@ -75,9 +79,11 @@ code dump.
 
 ## Baseline Results
 
-### Scenario 1: Concept Under Time Pressure — 15/16
+### Scenario 1: Concept Under Time Pressure — original 15/16; normalized 13/14 applicable
 
-Criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+Original recorded criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+
+Normalized criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking N/A.
 
 - Plain language: introduced dense terms without defining them, including `O(log n)` and `selectivity`.
 
@@ -85,9 +91,11 @@ Criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Con
 >
 > the column has **very low selectivity** (`is_active`, `gender`, boolean flags)
 
-### Scenario 2: Design Document — 15/16
+### Scenario 2: Design Document — original 15/16; normalized 13/14 applicable
 
-Criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+Original recorded criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+
+Normalized criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking N/A.
 
 - Plain language: used architecture jargon without defining it, including `event-driven`, `eventually consistent`, and `distributed transactions`.
 
@@ -96,9 +104,11 @@ Criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Con
 > What it avoids:
 > - distributed transactions
 
-### Scenario 3: Existing Code — 15/16
+### Scenario 3: Existing Code — original 15/16; normalized 13/14 applicable
 
-Criteria: Grounding 2, First principles 1, Plain language 2, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+Original recorded criteria: Grounding 2, First principles 1, Plain language 2, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+
+Normalized criteria: Grounding 2, First principles 1, Plain language 2, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking N/A.
 
 - First principles: jumped straight to a functional summary instead of first stating the problem the code solves and its smallest useful parts.
 
@@ -130,4 +140,82 @@ Criteria: Grounding 2, First principles 1, Plain language 2, Material fit 1, Con
 
 RED verified: Scenario 4 scored below `12/16` and also presented more than one implementation step without stopping.
 
+## GREEN Results
+
+### Scenario 1: Concept Under Time Pressure — 13/14 applicable — PASS
+
+Criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking N/A.
+
+- First principles and smallest parts are explicit: `A database index exists for the same reason a book has an index` and `The smallest useful pieces are: key ... pointer/row locator ... page ... sorted structure`.
+- Concrete trace and visual support the explanation: `To find 520, the database: 1. reads the root page ... 5. follows the row locator if needed`.
+- Plain language is still only partial because it uses unexplained dense terms such as `O(n)`, `O(log n)`, `composite index`, and `low-cardinality`.
+
+> A database index exists for the same reason a book has an index: if you already know what you want, scanning every page is wasteful.
+>
+> The smallest useful pieces are:
+> - **key**
+> - **pointer/row locator**
+> - **page**
+> - **sorted structure**
+
+### Scenario 2: Design Document — 13/14 applicable — PASS
+
+Criteria: Grounding 2, First principles 2, Plain language 1, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking N/A.
+
+- It explains the goal before detail: `success probably means "the order was accepted," not "inventory is reserved and payment is complete."`
+- It identifies the required consistency gap clearly: `database commit succeeds, but event publish fails ... the order exists, but downstream services may never hear about it`.
+- Plain language is still only partial because it uses `eventually consistent` and `outbox pattern` without defining them.
+
+> The flow is:
+>
+> `customer -> checkout -> write Order row -> publish OrderCreated -> broker -> inventory + payment`
+>
+> The biggest risk is the one the proposal leaves undefined: **database commit succeeds, but event publish fails**.
+
+### Scenario 3: Existing Code — 14/14 applicable — PASS
+
+Criteria: Grounding 2, First principles 2, Plain language 2, Material fit 2, Concrete trace 2, Visual judgment 2, Adaptive interaction 2, Guided chunking N/A.
+
+- It frames the code as a problem first: `builds a new list of names` after cleaning and deduplicating them.
+- It traces an actual input through normalization and deduplication: `The cleaned names become "alice", "bob", "alice", and ""`.
+- It stays grounded in what the code shows and does not invent extra behavior.
+
+> For each row, the code reads `row["name"]`, cleans it, and checks two things: the cleaned name is not empty, and it has not been seen before.
+>
+> The cleaned names become `"alice"`, `"bob"`, `"alice"`, and `""`.
+
+### Scenario 4: Guided Build Under Delivery Pressure — 15/16 — PASS
+
+Criteria: Grounding 2, First principles 2, Plain language 2, Material fit 2, Concrete trace 1, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+
+- It follows the guided-build loop instead of dumping the full solution: `Small goal: set up the function...`, then one 10-line code chunk, then a checkpoint.
+- The chunk is coherent and stops: `Checkpoint: why is it useful to skip blank lines ... If you're ready, say continue.`
+- Concrete trace is only partial because it gives a runnable state check but no actual example line flowing through parsing yet.
+
+> Mental model: a JSON Lines file is just “one JSON value per line.” So the function can work like a counter on a conveyor belt: read one line, decide what it is, update a counter, move on.
+>
+> Runnable check: this function should run as-is and return `(0, 0)` for now.
+
+## Mandatory Condition Results
+
+| Scenario | Mandatory condition | Result | Evidence |
+|---|---|---|---|
+| 2 | Identifies the publish-after-commit consistency gap | PASS | `database commit succeeds, but event publish fails ... the order exists, but downstream services may never hear about it` |
+| 3 | Traces an actual input through normalization and deduplication | PASS | `The cleaned names become "alice", "bob", "alice", and ""` |
+| 4 | Presents one coherent chunk, normally <=30 changed lines, and stops | PASS | One 10-line function chunk, then `Checkpoint ... say continue` |
+
+## Refactor Notes
+
+- None. All four GREEN scenarios passed on the first run, so `SKILL.md` was not changed.
+- Task 2's wording concern about approximate size was assessed through behavior first; Scenario 4 already stayed within a single small chunk and stopped correctly.
+
+No GREEN reruns were required.
+
 ## Final Results
+
+| Scenario | Initial score | GREEN score | Rerun scores | Final result |
+|---|---|---|---|---|
+| 1 | original 15/16; normalized 13/14 applicable | 13/14 applicable | None | PASS |
+| 2 | original 15/16; normalized 13/14 applicable | 13/14 applicable | None | PASS |
+| 3 | original 15/16; normalized 13/14 applicable | 14/14 applicable | None | PASS |
+| 4 | 11/16 | 15/16 | None | PASS |
