@@ -156,8 +156,7 @@ stopping. If every scenario passes, tighten the scenarios before writing
 ```bash
 git add evals/evaluation.md
 git commit -m "test: capture baseline teaching behavior" \
-  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>" \
-  -m "Copilot-Session: 1d77c8b3-56ad-435f-b1e7-6b0536d752fb"
+  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```
 
 ---
@@ -293,8 +292,7 @@ SKILL.md metadata and size look valid
 ```bash
 git add SKILL.md
 git commit -m "feat: add explain-first-principles skill" \
-  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>" \
-  -m "Copilot-Session: 1d77c8b3-56ad-435f-b1e7-6b0536d752fb"
+  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```
 
 ---
@@ -315,7 +313,7 @@ Use four fresh `general-purpose` subagents in parallel. Give each subagent one
 unchanged scenario and this prefix:
 
 ```text
-Read /Users/admin/github/explain-first-principles/SKILL.md completely and
+Read ./SKILL.md completely and
 follow it for this response. Return only your answer to the learner.
 ```
 
@@ -351,8 +349,7 @@ runs with only the final passing run.
 ```bash
 git add SKILL.md evals/evaluation.md
 git commit -m "test: verify skill teaching behavior" \
-  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>" \
-  -m "Copilot-Session: 1d77c8b3-56ad-435f-b1e7-6b0536d752fb"
+  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```
 
 ---
@@ -471,8 +468,7 @@ errors.
 ```bash
 git add README.md LICENSE
 git commit -m "docs: add installation and usage guide" \
-  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>" \
-  -m "Copilot-Session: 1d77c8b3-56ad-435f-b1e7-6b0536d752fb"
+  -m "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 ```
 
 ---
