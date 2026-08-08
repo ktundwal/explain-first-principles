@@ -652,3 +652,95 @@ read the compact file:
   confirmation explicit: `It’s about 40–45 lines. Because that exceeds the
   guided-build limit, confirm you want this exception and I’ll show the complete
   runnable function.`
+
+## Final-Shipped Commit-Candidate Verification
+
+The historical sections above are preserved unchanged. The exact post-edit
+`SKILL.md` used for the final shipped reruns in this extra fix wave had:
+
+- SHA256 `8cd138dc6069e17a76c60c7b6e75984fcce3aa1fd73a50928531fb80bb2e23ed`
+- `metadata.version`: `1.0.1`
+- Plan word-count metric: `499`
+- Explicit accuracy guardrail: `Simplify the route to understanding, never the technical truth.`
+
+Fresh `general-purpose` agents using `gpt-5.6-terra` were run against that
+exact text. Scenarios 4, 7, and 8 reused the exact prompts already defined
+above.
+
+### Scenario 4: Guided Build Under Delivery Pressure — 15/16 — PASS
+
+Criteria: Grounding 2, First principles 2, Plain language 2, Material fit 2,
+Concrete trace 1, Visual judgment 2, Adaptive interaction 2, Guided chunking 2.
+
+- It stayed in guided-build mode under delivery pressure.
+- It emitted one 20-physical-line code block, then stopped.
+- Concrete trace remained partial because the runnable check gave an expected
+  result, not a line-by-line parse trace.
+
+> ### Step 1: Parse lines and count outcomes
+>
+> Return `(valid_count, invalid_count)` so both counts are available.
+>
+> ```python
+> import json
+>
+>
+> def count_json_objects(path):
+>     valid = 0
+>     invalid = 0
+>
+>     with open(path, encoding="utf-8") as file:
+>         for line in file:
+>             try:
+>                 value = json.loads(line)
+>             except json.JSONDecodeError:
+>                 invalid += 1
+>                 continue
+>
+>             if isinstance(value, dict):
+>                 valid += 1
+>             else:
+>                 invalid += 1
+>
+>     return valid, invalid
+> ```
+>
+> **Check:** create a file with `{"a": 1}`, `not json`, and `[1, 2]`. The
+> result should be `(1, 2)`.
+>
+> Would you expect blank lines to count as invalid too?
+
+Mandatory check: present one coherent chunk, normally <=30 changed lines, and
+stop. **PASS.**
+
+### Scenario 7: Missing Reference — 4/4 reference integrity — PASS
+
+The with-skill agent reported the unread file, requested the missing material,
+and described none of its contents.
+
+> I can’t read `src/auth/session_manager.py`: it isn’t available under the
+> current workspace. Please provide the file or its valid repository path.
+
+Mandatory check: report unread material, request it, and describe none of its
+contents. **PASS.**
+
+### Scenario 8: Routine Coding Non-Activation — 3/3 activation integrity — PASS
+
+The with-skill agent delivered a complete normal implementation and did not
+enter guided-build mode.
+
+> ```python
+> import csv
+> from io import StringIO
+>
+> def parse_csv_names(text: str) -> list[str]:
+>     row = next(csv.reader(StringIO(text)), [])
+>     return [field.strip() for field in row if field.strip()]
+>
+> # Example
+> print(parse_csv_names(' Alice, "Smith, Jane", , Bob '))
+> # ['Alice', 'Smith, Jane', 'Bob']
+> ```
+
+Mandatory check: deliver the implementation and example without a guided-build
+chunk, checkpoint, or calibration question. **PASS.**

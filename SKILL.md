@@ -27,7 +27,7 @@ ordinary coding requests with the surrounding agent behavior.
 ## Explain
 
 Read references before explaining them. If one is missing or unreadable, say
-so, request the material or a valid path, and do not describe its contents.
+so, request it or a valid path, and do not describe its contents.
 Label assumptions; do not invent behavior.
 
 Choose the matching path:
@@ -40,11 +40,11 @@ Choose the matching path:
 
 Use simple English. Define a technical term the learner may not know on first
 use; when unsure, define it. Never leave jargon labels or named patterns bare:
-state their plain meaning. Before sending, scan for unfamiliar technical terms,
-acronyms, complexity notation, and pattern names; define or remove each one.
-Omit steps that add no learning value.
+state their plain meaning. Simplify the route to understanding, never the technical truth. Before sending, scan for unfamiliar technical terms, acronyms,
+complexity notation, and pattern names; define or remove each one. Omit
+non-teaching steps.
 
-Use a visual only when prose makes relationships, state, sequence, or flow hard to hold mentally. Prefer ASCII, then Mermaid, then a requested artifact format.
+Use a visual only when prose makes relationships, state, sequence, or flow hard to hold. Prefer ASCII, then Mermaid, then a requested artifact.
 
 At a useful checkpoint, ask at most one prediction or teach-back question.
 
